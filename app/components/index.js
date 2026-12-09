@@ -44,6 +44,7 @@ export { default as ReviewsForm } from './ReviewsForm/ReviewsForm';
 export { default as StarRating } from './StarRating/StarRating';
 export { default as Clipboard } from './Clipboard/Clipboard';
 export { default as Cookies } from './Cookies/Cookies';
+export { default as YandexMetrika } from './YandexMetrika/YandexMetrika';
 export { default as Sdek } from './Sdek/Sdek';
 export { default as Payment } from './Payment/Payment';
 

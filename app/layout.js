@@ -1,6 +1,6 @@
 import { Ubuntu, Jost } from "next/font/google";
 import "./globals.css";
-import { Footer, Header, Notification } from "./components";
+import { Footer, Header, Notification, YandexMetrika } from "./components";
 import Script from 'next/script';
 
 const ubuntu = Ubuntu({
@@ -24,6 +24,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ru">
       <body className={`${ubuntu.variable} ${jost.variable} relative`}>
+        <YandexMetrika />
         <Script
           src="https://www.google.com/recaptcha/api.js"
           strategy="lazyOnload" // или "afterInteractive" (по умолчанию)
