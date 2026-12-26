@@ -173,7 +173,6 @@ export default function Sdek() {
         if (!res.ok) throw new Error(await res.text())
 
         const order = await res.json();
-        // console.log('CDEK заказы:', order)
     }
 
     return (

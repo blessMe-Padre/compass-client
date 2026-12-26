@@ -11,8 +11,7 @@ const handleCreateCdekOrder = async () => {
 
     if (!res.ok) throw new Error(await res.text())
 
-    const order = await res.json();
-    console.log('создан CDEK заказ:', order)
+    await res.json();
 }
 
 export default handleCreateCdekOrder;

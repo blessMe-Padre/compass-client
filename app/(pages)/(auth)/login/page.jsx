@@ -44,8 +44,6 @@ const Login = () => {
             if (response.ok) {
                 setUserData(data.user);
                 document.cookie = `jwt=${data.jwt}; path=/; max-age=${60 * 60 * 24 * 7}; Secure; SameSite=Strict`;
-                console.log('Успешный вход', data?.user?.username);
-                console.log('Данные пользователя', data);
 
                 router.refresh(); // dirty fix, but it works
                 router.push("/dashboard");

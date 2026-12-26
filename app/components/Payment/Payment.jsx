@@ -37,7 +37,7 @@ export default function Payment() {
 
             setPaymentData(result.data);
         } catch (err) {
-            console.log(err)
+            console.error('Ошибка создания платежа:', err);
         } finally {
 
         }

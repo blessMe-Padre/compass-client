@@ -70,7 +70,6 @@ export default function FilterForm({ data, handleChange, statusForm, filteredCou
             return acc;
         }, {})
     );
-    // console.log(localAttrs);
 
     const handleFilterChange = (filterName, value) => {
         setLocalAttrs(prev => ({

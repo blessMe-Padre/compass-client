@@ -267,7 +267,6 @@ export default function FormsCheckout({ type, ref, setSubmitted, setIsSubmit, se
         if (!res.ok) throw new Error(await res.text())
 
         const order = await res.json();
-        // console.log('создан CDEK заказ:', order)
     }
 
     const onSubmit = async () => {

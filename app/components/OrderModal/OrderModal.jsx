@@ -23,7 +23,6 @@ export default function OrderModal({ isOpen, onClose, productData }) {
         
         try {
             // Здесь можно добавить отправку на сервер
-            console.log('Order submitted:', { ...formData, product: productData });
             
             // Имитация отправки
             await new Promise(resolve => setTimeout(resolve, 1000));
