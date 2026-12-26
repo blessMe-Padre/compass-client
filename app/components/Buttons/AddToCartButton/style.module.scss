@@ -24,12 +24,17 @@
     transition: background-color var(--anim-function);
     cursor: pointer;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background-color: var(--new-orange);
     }
 
-    &:active {
+    &:active:not(:disabled) {
         background-color: var(--new-black);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 }
 

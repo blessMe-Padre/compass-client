@@ -614,7 +614,7 @@ const ClientProductComponent = ({ data, sameProducts }) => {
                                                 key={item.documentId || index}
                                                 item={item}
                                                 index={index}
-                                                quantities={quantities[index] || 0}
+                                                quantities={quantities}
                                                 setQuantities={setQuantities}
                                                 maxAmount={item?.amount}
                                                 status={statusProductRussian[index]}
@@ -639,6 +639,7 @@ const ClientProductComponent = ({ data, sameProducts }) => {
                         <AddToCartButton
                             many
                             items={updatedItems.filter(i => i.amount > 0)}
+                            disabled={updatedItems.length === 0}
                             text={'Добавить в корзину'}
                             afterCounter
                         />

@@ -4,7 +4,7 @@ import styles from './style.module.scss';
 import useCartStore from "@/app/store/cartStore";
 
 
-const AddToCartButton = ({ href = '/', text, items, many, item, afterCounter }) => {
+const AddToCartButton = ({ href = '/', text, items, many, item, afterCounter, disabled = false }) => {
 
     const addManyToCart = useCartStore(state => state.addManyToCart);
     const addToCart = useCartStore(state => state.addToCart);
@@ -40,6 +40,7 @@ const AddToCartButton = ({ href = '/', text, items, many, item, afterCounter }) 
         });
 
     const handleClick = async () => {
+        if (disabled || isLoading) return;
         setIsLoading(true);
         localStorage.setItem('orderPlaced', false);
         localStorage.removeItem('placedOrder');
@@ -66,7 +67,7 @@ const AddToCartButton = ({ href = '/', text, items, many, item, afterCounter }) 
             <button
                 className={`${styles.btn} ${isLoading ? styles.loading : ''}`}
                 onClick={handleClick}
-                disabled={isLoading}
+                disabled={disabled || isLoading}
             >
                 {isLoading ? (
                     <div className={styles.spinner}>
