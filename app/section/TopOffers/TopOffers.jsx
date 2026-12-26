@@ -28,14 +28,14 @@ function TopOffers() {
     }, []);
 
 
-    const apiUrl = `${process.env.NEXT_PUBLIC_DOMAIN}/api/products?filters[hit][$eq]=hit&populate=*`;
+    const apiUrl = `${process.env.NEXT_PUBLIC_DOMAIN}/api/products?filters[hit][$eq]=true&populate=*`;
 
     useEffect(() => {
 
         const loadData = async () => {
             try {
                 const response = await fetchData(apiUrl);
-                setProducts(response.data);
+                setProducts(Array.isArray(response?.data) ? response.data.filter(product => product?.hit === true) : []);
 
             } catch (error) {
                 console.error('Произошла ошибка', error);
@@ -45,6 +45,8 @@ function TopOffers() {
         loadData();
     }, []);
 
+
+    if (products.length === 0) return null;
 
     return (
         <section className={styles.section_top_offers}>
@@ -87,17 +89,11 @@ function TopOffers() {
 
                                 {
 
-                                    products.map((el, idx) => {
-                                        if (el.hit === true) {
-
-                                            return (
-                                                <SwiperSlide key={idx}>
-                                                    <CardItem element={el} />
-                                                </SwiperSlide>
-                                            )
-                                        }
-                                    }
-                                    )
+                                    products.map((el) => (
+                                        <SwiperSlide key={el.id}>
+                                            <CardItem element={el} />
+                                        </SwiperSlide>
+                                    ))
                                 }
                             </Swiper>
                         </div>
@@ -107,18 +103,9 @@ function TopOffers() {
                         <ul className={styles.top_items}>
 
 
-                            {products.map((el, idx) => {
-                                if (el?.hit === true) {
-                                    return (
-                                        <CardItem key={idx} element={el} />
-
-                                    )
-                                } else {
-                                    <div>
-                                        Данных нет
-                                    </div>
-                                }
-                            })}
+                            {products.map((el) => (
+                                <CardItem key={el.id} element={el} />
+                            ))}
 
                         </ul>
 
