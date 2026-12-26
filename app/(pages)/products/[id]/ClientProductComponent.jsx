@@ -269,9 +269,8 @@ const ClientProductComponent = ({ data, sameProducts }) => {
 
     const hasRazmerDataParsed = razmerArray && razmerArray.length > 0;
 
-    const { total, totalSales } = useMemo(() => {
+    const total = useMemo(() => {
         let total = Number(0);
-        let totalSales = Number(0);
 
         if (hasRazmerDataParsed) {
             // Подсчет для размеров из razmer
@@ -281,21 +280,18 @@ const ClientProductComponent = ({ data, sameProducts }) => {
                     : 0;
                 const quantity = quantities[index] || 0;
                 total += quantity * price;
-                totalSales += quantity * price; // Если нет priceSales, используем price
             });
         } else {
             // Подсчет для обычных товаров
             sameProducts.forEach((item, index) => {
-                const priceSales = Number(item.priceSales) || Number(item.price);
                 const price = Number(item.price);
 
                 const quantity = quantities[index] || 0;
                 total += quantity * price;
-                totalSales += quantity * priceSales;
             });
         }
 
-        return { total, totalSales };
+        return total;
     }, [hasRazmerDataParsed, razmerArray, coutsRazmerArray, priceRazmerArray, sameProducts, quantities]);
 
 
@@ -320,7 +316,6 @@ const ClientProductComponent = ({ data, sameProducts }) => {
                     height: parsedHeight,
                     amount: quantities[idx] || 0,
                     price: price,
-                    priceSales: price,
                     documentId: data.documentId || data.id,
                     title: `${data.title} ${size}`,
                     sku: data.sku,
@@ -631,8 +626,7 @@ const ClientProductComponent = ({ data, sameProducts }) => {
                         })()}
 
                         <div className={styles.total}>
-                            Итого: {totalSales.toLocaleString('ru-RU')} ₽ &nbsp;&nbsp;
-                            <span>{total.toLocaleString('ru-RU')} ₽</span>
+                            Итого: {total.toLocaleString('ru-RU')} ₽
                         </div>
 
 

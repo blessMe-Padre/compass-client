@@ -18,7 +18,6 @@ function CardItem({ element }) {
     const {
         title,
         price,
-        priceSales,
         amount,
         promoName,
         modern,
@@ -106,21 +105,11 @@ function CardItem({ element }) {
                 <FavoriteBtn element={element} />
 
                 <div className={styles.price_container}>
-                    {priceSales && price ? (
-                        <>
-                            <p className={styles.item_sale_price}>{priceSales?.toLocaleString('ru-Ru')} Р / шт.</p>
-                            <p className={`${styles.item_sale_price} ${styles.price_underline}`}>{price.toLocaleString('ru-Ru')} Р / шт.</p>
-                        </>
-                    )
-                        :
-                        <>
-                            {price ? (
-                                <p className={`${styles.item_sale_price}`}>{price.toLocaleString('ru-Ru')} Р / шт.</p>
-                            ) : (
-                                <p className={styles.item_sale_price}>уточнить цену</p>
-                            )}
-                        </>
-                    }
+                    {price ? (
+                        <p className={styles.item_sale_price}>{price.toLocaleString('ru-Ru')} Р / шт.</p>
+                    ) : (
+                        <p className={styles.item_sale_price}>уточнить цену</p>
+                    )}
                 </div>
 
             </div>

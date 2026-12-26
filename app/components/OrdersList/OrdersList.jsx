@@ -24,7 +24,7 @@ const OrdersList = ({ orders = [] }) => {
             if (Array.isArray(item)) {
                 return sum + calculateTotalPrice(item); // рекурсивно
             }
-            const price = item?.priceSales ?? item?.price ?? 0;
+            const price = item?.price ?? 0;
 
             return sum + price;
         }, 0);

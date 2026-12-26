@@ -16,7 +16,7 @@ export default function FilterForm({ data, handleChange, statusForm, filteredCou
     // перерисовка range слайдера при получении данных
     useEffect(() => {
         const arrPrice = data.map(el => {
-            const price = el?.priceSales ? parseInt(el.priceSales, 10) : parseInt(el?.price, 10);
+            const price = parseInt(el?.price, 10);
             return isNaN(price) ? null : price;
         }).filter(n => n !== null);
 
@@ -105,11 +105,6 @@ export default function FilterForm({ data, handleChange, statusForm, filteredCou
 
         // Добавляем фильтр по цене только если значения отличаются от границ
         if (values[0] !== bounds[0] || values[1] !== bounds[1]) {
-            apiFilters.priceSales = {
-                from: values[0],
-                to: values[1]
-            };
-            // Добавляем fallback на обычную цену
             apiFilters.price = {
                 from: values[0],
                 to: values[1]

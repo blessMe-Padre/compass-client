@@ -21,7 +21,6 @@ const AddToCartButton = ({ href = '/', text, items, many, item, afterCounter, di
             size: item?.size ?? '',
             title: item?.title ?? '',
             height: item?.height ?? '',
-            priceSales: item?.priceSales ?? 0,
             price: item?.price ?? 0,
             quantity: item?.amount > 0 ? item.amount : 1,
         })
@@ -34,7 +33,6 @@ const AddToCartButton = ({ href = '/', text, items, many, item, afterCounter, di
             size: item?.size ?? '',
             title: item?.title ?? '',
             height: item?.height ?? '',
-            priceSales: item?.priceSales ?? 0,
             price: item?.price ?? 0,
             quantity: item?.amount !== 0 || item?.amount !== null ? 1 : 0,
         });

@@ -47,7 +47,7 @@ const sendPaymentService = async (orderUniqNumber, totalSum, orderItems, user) =
     try {
         // Формируем корректный массив items для YooKassa
         const items = orderItems.map(item => {
-            const price = item?.priceSales || item?.price;
+            const price = item?.price ?? 0;
             const quantity = item?.quantity ?? 1;
             const itemTotal = (price * quantity).toFixed(2);
 

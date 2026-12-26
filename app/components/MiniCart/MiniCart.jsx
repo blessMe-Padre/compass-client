@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function MiniCart({ cartItems, setModalMiniCartOpened }) {
 
     const totalSum = cartItems.reduce((sum, item) => {
-        const price = item?.priceSales || item?.price;
+        const price = item?.price ?? 0;
         const quantity = item?.quantity ?? 1;
         return sum + (price * quantity);
     }, 0);

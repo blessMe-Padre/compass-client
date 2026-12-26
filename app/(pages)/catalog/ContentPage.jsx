@@ -174,14 +174,7 @@ function CatalogContent({ initialCategories }) {
   const buildStrapiFilters = (filters) => {
     const params = [];
 
-    if (filters.priceSales) {
-      if (filters.priceSales.from) {
-        params.push(`filters[priceSales][$gte]=${encodeURIComponent(filters.priceSales.from)}`);
-      }
-      if (filters.priceSales.to) {
-        params.push(`filters[priceSales][$lte]=${encodeURIComponent(filters.priceSales.to)}`);
-      }
-    } else if (filters.price) {
+    if (filters.price) {
       if (filters.price.from) {
         params.push(`filters[price][$gte]=${encodeURIComponent(filters.price.from)}`);
       }
