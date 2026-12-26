@@ -45,7 +45,7 @@
 
 .count,
 .empty {
-    color: var(--gray);
+    color: var(--toggle-color-gray);
     @include adaptiv-value("padding-top", 12, 8);
 }
 
@@ -119,6 +119,6 @@
 }
 
 .ellipsis {
-    color: var(--gray);
+    color: var(--toggle-color-gray);
     padding: 0 4px;
 }

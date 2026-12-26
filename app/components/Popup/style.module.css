@@ -42,7 +42,8 @@
     min-height: 430px;
     padding: 40px;
     background: var(--new-light-orange);
-    color: var(--toggle-color);
+    color: var(--black);
+    color-scheme: light;
     text-align: center;
 }
 
@@ -94,7 +95,7 @@
 
 .popup_title {
     text-transform: uppercase;
-    color: var(--toggle-color) !important;
+    color: var(--black);
 }
 
 .popup__btn svg path {

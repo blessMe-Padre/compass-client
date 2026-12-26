@@ -4,6 +4,7 @@
 .section {
     padding: 100px 0;
     background-color: var(--new-light-orange);
+    color: var(--black);
 }
 
 .section_header {
@@ -27,7 +28,7 @@
     cursor: pointer;
 
     svg {
-        fill: var(--toggle-color);
+        fill: var(--black);
     }
 }
 

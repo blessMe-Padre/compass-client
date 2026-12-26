@@ -80,7 +80,7 @@
 
 
 .link_to_catalog:hover {
-   color: var(--white);
+   color: var(--blue);
 }
 
 .link_to_catalog:active {
@@ -93,11 +93,9 @@
 
  
 .link_to_catalog:hover svg path{
-    fill: var(--white);
+    fill: var(--blue);
  }
  
 .link_to_catalog:active svg path{
     fill: var(--orange);
  }
- 
- 

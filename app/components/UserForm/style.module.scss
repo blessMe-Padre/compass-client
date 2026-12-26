@@ -13,6 +13,8 @@
 
 .form_item {
     background-color: var(--new-light-orange);
+    color: var(--black);
+    color-scheme: light;
     padding: 35px;
 
     @media (max-width: 768px) {
