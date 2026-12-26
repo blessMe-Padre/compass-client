@@ -1,8 +1,8 @@
 'use client';
 import styles from './style.module.scss';
 import Image from 'next/image';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination } from 'swiper/modules';
+import { Swiper, SwiperSlide, useSwiper } from 'swiper/react';
+import { A11y, Pagination } from 'swiper/modules';
 import { AddToCartButton, FavoriteBtn } from '../index';
 
 import Link from 'next/link';
@@ -13,6 +13,15 @@ import "swiper/css/navigation";
 
 const apiUrl = `${process.env.NEXT_PUBLIC_DOMAIN}`
 
+function ImageNavigation() {
+    const swiper = useSwiper();
+    return (
+        <>
+            <button type="button" className={`${styles.image_arrow} ${styles.image_arrow_prev}`} aria-label="Предыдущее изображение" onClick={() => swiper.slidePrev()}>‹</button>
+            <button type="button" className={`${styles.image_arrow} ${styles.image_arrow_next}`} aria-label="Следующее изображение" onClick={() => swiper.slideNext()}>›</button>
+        </>
+    );
+}
 
 function CardItem({ element }) {
     const {
@@ -29,18 +38,14 @@ function CardItem({ element }) {
     return (
         <div className={styles.card}>
             <div className={styles.swiper_image_wrapper}>
-                {imgs !== null ?
+                {imgs?.length > 0 ?
                     <Swiper
                         spaceBetween={20}
-                        loop={true}
-                        modules={[Navigation, Pagination]}
-                        pagination={{
-                            clickable: true,
-                            el: '.custom-pagination2',
-                            type: 'bullets',
-                            dynamicBullets: true,
-                            dynamicMainBullets: 4
-                        }}
+                        loop={imgs.length > 1}
+                        className={styles.image_slider}
+                        modules={[A11y, Pagination]}
+                        pagination={imgs.length > 1 ? { clickable: true } : false}
+                        a11y={{ paginationBulletMessage: 'Перейти к изображению {{index}}' }}
 
                     >
                         {imgs?.map((img, idx) => {
@@ -63,7 +68,7 @@ function CardItem({ element }) {
                                 </SwiperSlide>
                             )
                         })}
-                        <div className={`custom-pagination2 ${styles.custom_pagination}`} />
+                        {imgs.length > 1 && <ImageNavigation />}
                     </Swiper>
                     :
                     <div className={styles.img_wrapper}>
