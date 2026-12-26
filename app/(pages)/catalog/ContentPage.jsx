@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { Suspense } from 'react';
 import { createPortal } from 'react-dom';
 
-import getAllProducts from '@/app/utils/getAllProducts';
 import { motion } from "framer-motion";
 
 import useCategorySlug from '@/app/store/categorySlug';
@@ -17,14 +16,6 @@ import useFilterStore from '@/app/store/filterStore';
 import useCartStore from '@/app/store/cartStore';
 import { Preloader } from '@/app/components';
 
-function usePrevious(value) {
-  const ref = useRef();
-  useEffect(() => {
-    ref.current = value;
-  });
-  return ref.current;
-}
-
 function CatalogContent({ initialCategories }) {
 
   // Для получения slug из GET параметра
@@ -33,7 +24,6 @@ function CatalogContent({ initialCategories }) {
 
   const [categories, setCategories] = useState(initialCategories || []);
   const { currentSlug, setCurrentSlug } = useCategorySlug();
-  const prevSlug = usePrevious(currentSlug);
 
   const [categoryName, setCategoryName] = useState('Каталог');
   const [products, setProducts] = useState([]);
@@ -94,14 +84,17 @@ function CatalogContent({ initialCategories }) {
 
   const [activePopup, setActivePopup] = useState(false);
 
-  // Для пагинации
-  const PAGE_SIZE = 15;
-  const [pageCount, setPageCount] = useState(1);
-
   // Новые состояния для иерархической навигации
   const [navigationPath, setNavigationPath] = useState([]); // Путь навигации
   const [currentLevelCategories, setCurrentLevelCategories] = useState([]); // Текущие категории для отображения
   const [showProducts, setShowProducts] = useState(false); // Показывать ли товары
+
+  // Для пагинации
+  const INITIAL_SIZE = 12;
+  const LOAD_MORE_SIZE = 8;
+  const queryKey = JSON.stringify([currentSlug, checkboxStatus, sortedFilters, filters, showProducts]);
+  const [pagination, setPagination] = useState({ key: queryKey, page: 1 });
+  const pageCount = pagination.key === queryKey ? pagination.page : 1;
 
   const handleSubmitForm = () => {
     setSendingForm(!sendingForm);
@@ -164,7 +157,9 @@ function CatalogContent({ initialCategories }) {
   }
 
   const handleLoadMore = () => {
-    setPageCount(prev => prev + 1);
+    if (!isLoading) {
+      setPagination({ key: queryKey, page: pageCount + 1 });
+    }
   }
 
   const handleCheckboxStatus = () => {
@@ -207,37 +202,10 @@ function CatalogContent({ initialCategories }) {
     return params.length > 0 ? params.join('&') + '&' : '';
   }
 
-  // const handleClickDefault = async () => {
-  //   setLoading(true);
-  //   try {
-  //     const apiUrl = [
-  //       `${process.env.NEXT_PUBLIC_DOMAIN}/api/products?`,
-  //       `pagination[page]=${pageCount}&`,
-  //       `pagination[pageSize]=${PAGE_SIZE}&`,
-  //       'populate=*'
-  //     ].join('').replace(/&+/g, '&').replace(/\?&/, '?');
-
-  //     const newProducts = await getAllProducts(apiUrl);
-
-  //     setProducts(prev => pageCount === 1 ? newProducts : [...prev, ...newProducts]);
-  //     setLoadMoreHidden(newProducts.length < PAGE_SIZE);
-  //     setCategoryName('Каталог');
-
-  //   } catch (error) {
-  //     console.error('Ошибка:', error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }
-
   useEffect(() => {
     const slug = searchParams.get('slug') || '';
     setCurrentSlug(slug);
   }, [searchParams, setCurrentSlug]);
-
-  useEffect(() => {
-    setPageCount(1);
-  }, [currentSlug, checkboxStatus, sortedFilters, filters]);
 
   useEffect(() => {
     setNotificationActive(true)
@@ -284,26 +252,17 @@ function CatalogContent({ initialCategories }) {
     }
   }, [initialCategories, searchParams]);
 
-  // Очищаем товары при смене категории/фильтров
   useEffect(() => {
-    if (showProducts) {
-      setProducts([]);        // Очищаем старые товары
-      setLoading(true);       // Показываем лоадер
-      setLoadMoreHidden(false); // Сбрасываем кнопку "Показать ещё"
-    }
-  }, [currentSlug, checkboxStatus, sortedFilters, filters, showProducts]);
-
-  useEffect(() => {
+    let cancelled = false;
     const fetchProducts = async () => {
-      // setLoading(true);
+      setLoading(true);
+      if (pageCount === 1) {
+        setProducts([]);
+        setLoadMoreHidden(true);
+      }
       try {
-        const slugChanged = prevSlug !== undefined && prevSlug !== currentSlug;
-
-        // Если изменился фильтр (а не категория), и на странице уже загружено больше товаров,
-        // чем стандартный размер страницы, то запрашиваем столько же товаров, сколько уже было.
-        const pageSize = (pageCount === 1 && !slugChanged && products.length > PAGE_SIZE)
-          ? products.length
-          : PAGE_SIZE;
+        const start = pageCount === 1 ? 0 : INITIAL_SIZE + (pageCount - 2) * LOAD_MORE_SIZE;
+        const pageSize = pageCount === 1 ? INITIAL_SIZE : LOAD_MORE_SIZE;
 
         const optionsFilter = buildStrapiFilters(filters);
 
@@ -312,8 +271,9 @@ function CatalogContent({ initialCategories }) {
 
         const queryParams = [
           'populate=*',
-          `pagination[page]=${pageCount}`,
-          `pagination[pageSize]=${pageSize}`,
+          `pagination[start]=${start}`,
+          `pagination[limit]=${pageSize}`,
+          'pagination[withCount]=true',
           `sort=${sortParam}`
         ];
 
@@ -323,33 +283,26 @@ function CatalogContent({ initialCategories }) {
         if (checkboxStatus) {
           queryParams.push('filters[statusProduct][$eq]=stock');
         }
-        if (sortedFilters) {
-          queryParams.push(`sort=${sortedFilters}`);
-        }
-
         if (optionsFilter) {
           queryParams.push(optionsFilter.slice(0, -1));
         }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_DOMAIN}/api/products?${queryParams.join('&')}`;
-        const newProducts = await getAllProducts(apiUrl);
-
-        if (pageCount === 1) {
-
-          setProducts(newProducts);
-          setLoadMoreHidden(newProducts.length < pageSize);
-        } else {
-          if (products.length === 0) {
-            setLoadMoreHidden(true);
-          } else {
-            setProducts(prev => [...prev, ...newProducts]);
-            setLoadMoreHidden(newProducts.length < PAGE_SIZE);
-          }
-        }
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`Ошибка HTTP: ${response.status}`);
+        const result = await response.json();
+        if (cancelled) return;
+        const newProducts = result.data || [];
+        const total = result.meta?.pagination?.total;
+        setProducts(prev => pageCount === 1 ? newProducts : [...prev.slice(0, start), ...newProducts]);
+        setLoadMoreHidden(typeof total === 'number' ? start + newProducts.length >= total : newProducts.length < pageSize);
       } catch (error) {
-        console.error('Ошибка при загрузке товаров:', error);
+        if (!cancelled) {
+          console.error('Ошибка при загрузке товаров:', error);
+          if (pageCount > 1) setPagination({ key: queryKey, page: pageCount - 1 });
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
@@ -357,8 +310,8 @@ function CatalogContent({ initialCategories }) {
     if (showProducts) {
       fetchProducts();
     }
-
-  }, [currentSlug, pageCount, checkboxStatus, sortedFilters, filters, showProducts]);
+    return () => { cancelled = true; };
+  }, [queryKey, pageCount]);
 
   // Компонент для отображения категорий в правой панели
   const CategoryGrid = ({ categories }) => {
@@ -467,7 +420,7 @@ function CatalogContent({ initialCategories }) {
       // Показываем все родительские категории при заходе на каталог
       return <CategoryGrid categories={categories} />;
     }
-  }, [showProducts, currentLevelCategories, products, isLoading, loadMoreHidden, sortedFilters, checkboxStatus, categories]);
+  }, [showProducts, currentLevelCategories, products, isLoading, loadMoreHidden, sortedFilters, checkboxStatus, categories, queryKey, pageCount]);
 
   return (
     <>
